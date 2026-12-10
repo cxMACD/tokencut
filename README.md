@@ -79,6 +79,12 @@ cargo build --release -p tokencut-desktop
 # Outputs: target/release/tokencut(.exe) & target/release/tokencut-cli(.exe)
 ```
 
+## Feedback & Bug Reports
+
+Found a bug or have a feature suggestion?
+- **GitHub Issues**: https://github.com/cxMACD/tokencut/issues
+- **Email**: [342175320@qq.com](mailto:342175320@qq.com)
+
 ## License
 
 MIT © 2026 tokencut contributors
