@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+:root {
+  --canvas: #FAF9F5;
+  --surface-nav: #F2F0EA;
+  --surface-card: #FFFFFF;
+  --surface-elevated: #F5F4EE;
+  --border-subtle: rgba(24, 24, 27, 0.08);
+  --border-strong: rgba(24, 24, 27, 0.16);
+  --text-primary: #1A1A19;
+  --text-secondary: #5C5C58;
+  --text-muted: #8E8E88;
+  --accent: #059669;
+  --accent-soft: rgba(5, 150, 105, 0.12);
+}
+
+html.dark {
+  --canvas: #141716;
+  --surface-nav: #1A1E1C;
+  --surface-card: #1F2421;
+  --surface-elevated: #272D2A;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text-primary: #F3F4F2;
+  --text-secondary: #A7ADA9;
+  --text-muted: #767D79;
+  --accent: #10B981;
+  --accent-soft: rgba(16, 185, 129, 0.16);
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--canvas);
+  color: var(--text-primary);
+  user-select: none;
+}
+
+.selectable {
+  user-select: text;
+}

@@ -1,0 +1,9 @@
+/target/
+/ui-dist/
+/frontend/node_modules/
+*.db
+*.db-wal
+*.db-shm
+*.tokencut.bak
+.DS_Store
+Thumbs.db

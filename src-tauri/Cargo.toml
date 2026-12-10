@@ -1,0 +1,25 @@
+[package]
+name = "tokencut-desktop"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "tokencut Windows Desktop App & MCP Proxy"
+
+[[bin]]
+name = "tokencut"
+path = "src/main.rs"
+
+[[bin]]
+name = "tokencut-cli"
+path = "src/cli_bin.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tokencut-core = { path = "../crates/tokencut-core" }
+clap = { version = "4.5", features = ["derive"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tauri = { version = "2", features = ["tray-icon"] }
+tokio = { version = "1", features = ["full"] }
