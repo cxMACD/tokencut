@@ -99,7 +99,11 @@
         <span>tokencut</span>
       </a>
       <div class="nav-actions">
-        <button class="btn" id="langBtn" onclick="toggleLang()">中文</button>
+        <div style="display:flex; gap:4px;">
+          <button class="btn" id="btn-en" onclick="setLang('en')" style="padding:6px 10px;">EN</button>
+          <button class="btn" id="btn-zh" onclick="setLang('zh')" style="padding:6px 10px;">中文</button>
+          <button class="btn" id="btn-ja" onclick="setLang('ja')" style="padding:6px 10px;">日本語</button>
+        </div>
         <a class="btn" href="https://github.com/cxMACD/tokencut" target="_blank">GitHub ★</a>
         <a class="btn btn-primary" href="https://github.com/cxMACD/tokencut/releases" target="_blank" data-i18n="download">Download v0.1.0</a>
       </div>
@@ -252,17 +256,46 @@
         r4: "后台自动省流 Hook/Skill",
         r5: "开源协议",
         startTitle: "一行配置接入任意 MCP Server"
+      },
+      ja: {
+        download: "v0.1.0 をダウンロード",
+        pill: "MIT オープンソース · Rust デスクトップ + 2.9MB CLI",
+        h1: "AI コーディングのトークン 96% を冗長なログで浪費するのはもうやめよう。",
+        lead: "依存ゼロの Rust 製 MCP 透過型プロキシ。Claude Code / Antigravity / Cursor / Codex 向けワンクリック Hook/Skill 導入 & ローカル SQLite FTS5 検索UI搭載。",
+        ctaDownload: "アプリ & CLI をダウンロード (Win / Mac / Linux)",
+        ctaRepo: "GitHub で Star する",
+        m1: "実測コンテキスト削減率 (215.5 KB → 7.8 KB)",
+        m2: "依存ゼロ Rust エンジンによるマイクロ秒単位の高速圧縮",
+        m3: "単体 CLI バイナリ (Node.js 24 不要)",
+        m4: "100% MIT ライセンス · オフライン · テレメトリなし",
+        benchTitle: "実測ベンチマーク (tokencut v0.1.0)",
+        cmpTitle: "なぜ開発者は tokencut を選ぶのか",
+        thFeat: "機能比較",
+        r1: "実行環境の依存",
+        r2: "既存 MCP への透過プロキシ",
+        r3: "デスクトップ管理画面",
+        r4: "バックグラウンド自動 Hook/Skill",
+        r5: "ライセンス",
+        startTitle: "1行の設定で任意の MCP サーバーを軽量化"
       }
     };
-    let cur = "en";
-    function toggleLang() {
-      cur = cur === "en" ? "zh" : "en";
-      document.getElementById("langBtn").textContent = dict[cur].btn;
+    function setLang(lang) {
+      if (!dict[lang]) lang = "en";
+      try { localStorage.setItem("tc_site_lang", lang); } catch {}
+      ["en", "zh", "ja"].forEach(l => {
+        const b = document.getElementById("btn-" + l);
+        if (b) {
+          b.style.borderColor = l === lang ? "var(--accent)" : "var(--border)";
+          b.style.color = l === lang ? "var(--accent)" : "var(--text)";
+          b.style.background = l === lang ? "var(--accent-soft)" : "var(--surface)";
+        }
+      });
       document.querySelectorAll("[data-i18n]").forEach(el => {
         const k = el.getAttribute("data-i18n");
-        if (dict[cur][k]) el.textContent = dict[cur][k];
+        if (dict[lang][k]) el.textContent = dict[lang][k];
       });
     }
+    setLang((() => { try { return localStorage.getItem("tc_site_lang") || "en"; } catch { return "en"; } })());
     function copySnippet() {
       navigator.clipboard.writeText(document.getElementById("snippet").textContent);
       const b = document.getElementById("copyBtn");

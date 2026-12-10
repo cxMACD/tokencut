@@ -1,5 +1,7 @@
 # tokencut
 
+[English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
+
 **Zero-dependency Rust Desktop App & MCP Context-Slimming Gateway that cuts AI coding agent token waste by 82%–99.6%.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
