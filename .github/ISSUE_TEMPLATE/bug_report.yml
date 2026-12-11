@@ -1,0 +1,41 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in tokencut
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - Windows 11 / 10
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Linux
+    validations:
+      required: true
+  - type: dropdown
+    id: client
+    attributes:
+      label: AI Coding Client
+      options:
+        - Desktop App (tokencut)
+        - Claude Code
+        - Cursor
+        - Antigravity
+        - Codex CLI
+        - Other MCP Client
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Please describe the bug and paste any error output.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Run '...'
+        2. Observe '...'

@@ -1,0 +1,17 @@
+name: Feature Request
+description: Suggest a new compressor rule, MCP client integration, or improvement
+title: "[Feat]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Use Case
+      description: What token waste or workflow friction are you trying to solve?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      description: Describe how tokencut could handle this cleanly.

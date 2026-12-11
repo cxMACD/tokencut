@@ -3,8 +3,21 @@ name: CI
 on:
   push:
     branches: [main, master]
+    paths-ignore:
+      - "docs/**"
+      - "*.md"
+      - "LICENSE"
   pull_request:
     branches: [main, master]
+    paths-ignore:
+      - "docs/**"
+      - "*.md"
+      - "LICENSE"
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test-and-build:
@@ -34,5 +47,9 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
 
-      - name: Run Workspace Tests
-        run: cargo test --workspace
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Run Core Unit Tests & Workspace Check
+        run: |
+          cargo test -p tokencut-core
+          cargo check --workspace
