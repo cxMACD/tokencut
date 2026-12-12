@@ -10,6 +10,7 @@ import {
   Moon,
   Play,
   Plug,
+  Power,
   RefreshCw,
   Scissors,
   Search,
@@ -18,7 +19,7 @@ import {
   Terminal,
   X,
 } from 'lucide-react'
-import { getAppWindow, invoke } from './tauriApi'
+import { invoke } from './tauriApi'
 import { I18N, type Lang } from './i18n'
 
 type TabId = 'dashboard' | 'mcp' | 'archive' | 'lab'
@@ -124,6 +125,7 @@ export default function App() {
 
   const [stats, setStats] = useState<SavingsSummary | null>(null)
   const [exePath, setExePath] = useState('tokencut.exe')
+  const [autoStart, setAutoStart] = useState(false)
   const [bench, setBench] = useState<BenchReport | null>(null)
   const [mcpFiles, setMcpFiles] = useState<DiscoveredMcpFile[]>([])
   const [agentIntegrations, setAgentIntegrations] = useState<AgentIntegrationStatus[]>([])
@@ -193,7 +195,16 @@ export default function App() {
 
   useEffect(() => {
     void loadStatsAndExe().catch((e) => notify(String(e), 'err'))
+    void invoke<boolean>('gui_get_autostart').then(setAutoStart).catch(() => {})
   }, [])
+
+  const toggleAutoStart = async () => {
+    await runAction('开机自启设置', async () => {
+      const next = await invoke<boolean>('gui_set_autostart', { enable: !autoStart })
+      setAutoStart(next)
+      notify(next ? t.autoStartEnabledToast : t.autoStartDisabledToast, 'ok')
+    })
+  }
 
   useEffect(() => {
     if (tab === 'mcp') {
@@ -258,6 +269,18 @@ export default function App() {
 
         <div className="flex items-center gap-1.5">
           <button
+            onClick={() => void toggleAutoStart()}
+            disabled={busy}
+            className={`px-2 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1 cursor-pointer border transition-colors ${
+              autoStart
+                ? 'bg-emerald-500/12 border-emerald-500/35 text-emerald-600'
+                : 'hover:bg-[var(--surface-elevated)] border-transparent text-[var(--text-secondary)]'
+            }`}
+            title={t.autoStartTitle}
+          >
+            <Power className="w-3.5 h-3.5" /> {autoStart ? t.autoStartOn : t.autoStartOff}
+          </button>
+          <button
             onClick={() => setLang(lang === 'zh' ? 'en' : 'zh')}
             className="px-2 py-1 rounded-lg hover:bg-[var(--surface-elevated)] text-[var(--text-secondary)] text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
             title={t.switchLangTitle}
@@ -272,15 +295,16 @@ export default function App() {
             {dark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
           </button>
           <button
-            onClick={() => void getAppWindow()?.minimize()}
+            onClick={() => void invoke('gui_window_minimize').catch((e) => notify(String(e), 'err'))}
             className="p-1.5 rounded-lg hover:bg-[var(--surface-elevated)] text-[var(--text-secondary)] cursor-pointer"
+            title={t.minimizeTitle}
           >
             <Minimize2 className="w-3.5 h-3.5" />
           </button>
           <button
-            onClick={() => void getAppWindow()?.hide()}
+            onClick={() => void invoke('gui_window_hide').catch((e) => notify(String(e), 'err'))}
             className="p-1.5 rounded-lg hover:bg-red-500/15 text-[var(--text-secondary)] cursor-pointer"
-            title="最小化到系统托盘"
+            title={t.hideTrayTitle}
           >
             <X className="w-3.5 h-3.5" />
           </button>

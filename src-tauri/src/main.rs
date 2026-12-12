@@ -8,7 +8,7 @@ use clap::{Parser, Subcommand};
 use serde::Serialize;
 use tauri::{
     menu::{MenuBuilder, MenuItemBuilder},
-    tray::TrayIconBuilder,
+    tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
     Manager, State,
 };
 use tokencut_core::{
@@ -215,6 +215,103 @@ fn gui_toggle_agent_integration(
 }
 
 #[tauri::command]
+fn gui_window_minimize(app: tauri::AppHandle) -> Result<(), String> {
+    if let Some(w) = app.get_webview_window("main") {
+        w.minimize().map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+#[tauri::command]
+fn gui_window_hide(app: tauri::AppHandle) -> Result<(), String> {
+    if let Some(w) = app.get_webview_window("main") {
+        w.hide().map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+fn format_autostart_command(exe_path: &str) -> String {
+    format!("\"{exe_path}\" --minimized")
+}
+
+fn is_minimized_launch(args: &[String]) -> bool {
+    args.len() > 1 && args.iter().skip(1).all(|a| a == "--minimized")
+}
+
+#[tauri::command]
+fn gui_get_autostart() -> Result<bool, String> {
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+        let out = std::process::Command::new("reg")
+            .args([
+                "query",
+                r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run",
+                "/v",
+                "tokencut",
+            ])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output()
+            .map_err(|e| e.to_string())?;
+        return Ok(out.status.success());
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        Ok(false)
+    }
+}
+
+#[tauri::command]
+fn gui_set_autostart(enable: bool) -> Result<bool, String> {
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+        if enable {
+            let exe = gui_get_exe_path();
+            let val = format_autostart_command(&exe);
+            let out = std::process::Command::new("reg")
+                .args([
+                    "add",
+                    r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run",
+                    "/v",
+                    "tokencut",
+                    "/t",
+                    "REG_SZ",
+                    "/d",
+                    &val,
+                    "/f",
+                ])
+                .creation_flags(CREATE_NO_WINDOW)
+                .output()
+                .map_err(|e| e.to_string())?;
+            if !out.status.success() {
+                return Err(String::from_utf8_lossy(&out.stderr).trim().to_string());
+            }
+            return Ok(true);
+        } else {
+            let _ = std::process::Command::new("reg")
+                .args([
+                    "delete",
+                    r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run",
+                    "/v",
+                    "tokencut",
+                    "/f",
+                ])
+                .creation_flags(CREATE_NO_WINDOW)
+                .output();
+            return Ok(false);
+        }
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        let _ = enable;
+        Ok(false)
+    }
+}
+
+#[tauri::command]
 fn gui_list_events(state: State<'_, GuiState>, limit: Option<usize>) -> Result<Vec<ArchiveEvent>, String> {
     state
         .store
@@ -418,9 +515,11 @@ fn run_cli_mode(cli: Cli, store: ContextStore, db_path: PathBuf) {
 fn main() {
     let db_path = default_db_path();
     let store = ContextStore::open(&db_path).expect("failed to open tokencut sqlite store");
+    let raw_args: Vec<String> = std::env::args().collect();
+    let start_minimized = is_minimized_launch(&raw_args);
 
     // 若携带 CLI 子命令参数（如 `tokencut proxy -- ...`），走纯 stdio/CLI 模式，不弹桌面窗口
-    if std::env::args_os().len() > 1 {
+    if raw_args.len() > 1 && !start_minimized {
         #[cfg(target_os = "windows")]
         unsafe {
             extern "system" {
@@ -436,12 +535,18 @@ fn main() {
         }
     }
 
-    // 无参数启动（用户双击图标）：直接打开带专属图标与系统托盘的 Windows 桌面应用
+    // 无参数启动（或 --minimized 开机静默启动）：打开带专属图标与系统托盘的 Windows 桌面应用
     tauri::Builder::default()
         .manage(GuiState {
             store: Mutex::new(store),
         })
-        .setup(|app| {
+        .setup(move |app| {
+            if start_minimized {
+                if let Some(w) = app.get_webview_window("main") {
+                    let _ = w.hide();
+                }
+            }
+
             let show_item = MenuItemBuilder::with_id("show", "显示 tokencut 主窗口").build(app)?;
             let quit_item = MenuItemBuilder::with_id("quit", "退出").build(app)?;
             let menu = MenuBuilder::new(app).items(&[&show_item, &quit_item]).build()?;
@@ -454,6 +559,7 @@ fn main() {
                 .on_menu_event(|app, ev| match ev.id().as_ref() {
                     "show" => {
                         if let Some(w) = app.get_webview_window("main") {
+                            let _ = w.unminimize();
                             let _ = w.show();
                             let _ = w.set_focus();
                         }
@@ -461,12 +567,30 @@ fn main() {
                     "quit" => app.exit(0),
                     _ => {}
                 })
+                .on_tray_icon_event(|tray, event| {
+                    if let TrayIconEvent::Click {
+                        button: MouseButton::Left,
+                        button_state: MouseButtonState::Up,
+                        ..
+                    } = event
+                    {
+                        if let Some(w) = tray.app_handle().get_webview_window("main") {
+                            let _ = w.unminimize();
+                            let _ = w.show();
+                            let _ = w.set_focus();
+                        }
+                    }
+                })
                 .build(app);
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             gui_get_stats,
             gui_get_exe_path,
+            gui_window_minimize,
+            gui_window_hide,
+            gui_get_autostart,
+            gui_set_autostart,
             gui_run_bench,
             gui_discover_mcp,
             gui_toggle_mcp_wrap,
@@ -481,4 +605,22 @@ fn main() {
         ])
         .run(tauri::generate_context!())
         .expect("error running tokencut desktop application");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{format_autostart_command, is_minimized_launch};
+
+    #[test]
+    fn autostart_command_quotes_exe_and_passes_minimized_flag() {
+        let cmd = format_autostart_command(r"C:\Program Files\tokencut\tokencut.exe");
+        assert_eq!(cmd, r#""C:\Program Files\tokencut\tokencut.exe" --minimized"#);
+    }
+
+    #[test]
+    fn minimized_launch_only_triggers_when_only_minimized_flag_passed() {
+        assert!(!is_minimized_launch(&["tokencut.exe".into()]));
+        assert!(is_minimized_launch(&["tokencut.exe".into(), "--minimized".into()]));
+        assert!(!is_minimized_launch(&["tokencut.exe".into(), "proxy".into()]));
+    }
 }
