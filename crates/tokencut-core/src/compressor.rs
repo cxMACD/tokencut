@@ -43,8 +43,8 @@ pub fn estimate_tokens(text: &str) -> usize {
     }
     let ascii_count = text.bytes().filter(|b| b.is_ascii()).count();
     let non_ascii_bytes = text.len().saturating_sub(ascii_count);
-    let ascii_tokens = (ascii_count + 3) / 4;
-    let cjk_tokens = (non_ascii_bytes + 2) / 3;
+    let ascii_tokens = ascii_count.div_ceil(4);
+    let cjk_tokens = non_ascii_bytes.div_ceil(3);
     (ascii_tokens + cjk_tokens).max(1)
 }
 

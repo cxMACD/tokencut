@@ -254,7 +254,7 @@ fn gui_get_autostart() -> Result<bool, String> {
             .creation_flags(CREATE_NO_WINDOW)
             .output()
             .map_err(|e| e.to_string())?;
-        return Ok(out.status.success());
+        Ok(out.status.success())
     }
     #[cfg(not(target_os = "windows"))]
     {
@@ -289,7 +289,7 @@ fn gui_set_autostart(enable: bool) -> Result<bool, String> {
             if !out.status.success() {
                 return Err(String::from_utf8_lossy(&out.stderr).trim().to_string());
             }
-            return Ok(true);
+            Ok(true)
         } else {
             let _ = std::process::Command::new("reg")
                 .args([
@@ -301,7 +301,7 @@ fn gui_set_autostart(enable: bool) -> Result<bool, String> {
                 ])
                 .creation_flags(CREATE_NO_WINDOW)
                 .output();
-            return Ok(false);
+            Ok(false)
         }
     }
     #[cfg(not(target_os = "windows"))]
