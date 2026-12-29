@@ -46,10 +46,12 @@ jobs:
           npm run build
 
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
 
       - uses: Swatinem/rust-cache@v2
 
-      - name: Run Core Unit Tests & Workspace Check
+      - name: Run Clippy & Workspace Tests
         run: |
-          cargo test -p tokencut-core
-          cargo check --workspace
+          cargo clippy --workspace --all-targets -- -D warnings
+          cargo test --workspace

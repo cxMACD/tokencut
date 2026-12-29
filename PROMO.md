@@ -18,7 +18,7 @@ I built **tokencut** (`https://github.com/cxMACD/tokencut`), an MIT-licensed, ze
 3. **Full Recall via SQLite FTS5**: Uncompressed outputs are archived locally with WAL concurrency; agents automatically get `tokencut_search` / `tokencut_read_chunk` injected into `tools/list`.
 4. **1-Click Background Hook/Skill Installer + Bilingual GUI**: Install `PreToolUse` hooks for Claude Code (auto-rewrites `cargo test` / `pytest` / `git diff`) and track real USD savings in a native Tauri v2 dashboard.
 
-**Measured Benchmarks (`tokencut v0.1.0`):**
+**Measured Benchmarks (`tokencut v0.1.1`):**
 - Cargo Build & Test Log: `8.7 KB -> 526 B` (94.1% saved, 54 µs)
 - 180 GitHub Issues JSON: `165.3 KB -> 720 B` (99.6% saved, 458 µs)
 - 18-file Git Diff: `36.5 KB -> 6.4 KB` (82.5% saved, 42 µs)

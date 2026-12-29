@@ -3589,7 +3589,7 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 
 [[package]]
 name = "tokencut-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "encoding_rs",
  "rusqlite",
@@ -3601,7 +3601,7 @@ dependencies = [
 
 [[package]]
 name = "tokencut-desktop"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "clap",
  "serde",
