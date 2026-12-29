@@ -230,6 +230,7 @@ fn gui_window_hide(app: tauri::AppHandle) -> Result<(), String> {
     Ok(())
 }
 
+#[cfg(any(target_os = "windows", test))]
 fn format_autostart_command(exe_path: &str) -> String {
     format!("\"{exe_path}\" --minimized")
 }
